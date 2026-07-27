@@ -10,11 +10,17 @@ find_package(Threads REQUIRED)
 
 add_executable(Tcp_Client Tcp_client.cpp)
 add_executable(Tcp_Server Tcp_server.cpp)
+add_executable(Udp_Client Udp_client.cpp)
+add_executable(Udp_Server Udp_server.cpp)
 
 target_link_libraries(Tcp_Client PRIVATE Threads::Threads)
 target_link_libraries(Tcp_Server PRIVATE Threads::Threads)
+target_link_libraries(Udp_Client PRIVATE Threads::Threads)
+target_link_libraries(Udp_Server PRIVATE Threads::Threads)
 
 if(WIN32)
     target_link_libraries(Tcp_Client PRIVATE ws2_32)
     target_link_libraries(Tcp_Server PRIVATE ws2_32)
+    target_link_libraries(Udp_Client PRIVATE ws2_32)
+    target_link_libraries(Udp_Server PRIVATE ws2_32)
 endif()

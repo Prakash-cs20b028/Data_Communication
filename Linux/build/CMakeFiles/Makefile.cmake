@@ -53,4 +53,6 @@ set(CMAKE_MAKEFILE_PRODUCTS
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/Tcp_Client.dir/DependInfo.cmake"
   "CMakeFiles/Tcp_Server.dir/DependInfo.cmake"
+  "CMakeFiles/Udp_Client.dir/DependInfo.cmake"
+  "CMakeFiles/Udp_Server.dir/DependInfo.cmake"
   )

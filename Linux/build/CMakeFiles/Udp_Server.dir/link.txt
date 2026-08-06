@@ -1,0 +1,1 @@
+/usr/bin/g++ CMakeFiles/Udp_Server.dir/Udp_server.cpp.o -o bin/Udp_Server 

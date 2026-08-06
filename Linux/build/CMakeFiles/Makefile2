@@ -65,6 +65,8 @@ CMAKE_BINARY_DIR = /mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linu
 # The main recursive "all" target.
 all: CMakeFiles/Tcp_Client.dir/all
 all: CMakeFiles/Tcp_Server.dir/all
+all: CMakeFiles/Udp_Client.dir/all
+all: CMakeFiles/Udp_Server.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -74,6 +76,8 @@ preinstall:
 # The main recursive "clean" target.
 clean: CMakeFiles/Tcp_Client.dir/clean
 clean: CMakeFiles/Tcp_Server.dir/clean
+clean: CMakeFiles/Udp_Client.dir/clean
+clean: CMakeFiles/Udp_Server.dir/clean
 .PHONY : clean
 
 #=============================================================================
@@ -127,6 +131,58 @@ Tcp_Server: CMakeFiles/Tcp_Server.dir/rule
 CMakeFiles/Tcp_Server.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Tcp_Server.dir/build.make CMakeFiles/Tcp_Server.dir/clean
 .PHONY : CMakeFiles/Tcp_Server.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/Udp_Client.dir
+
+# All Build rule for target.
+CMakeFiles/Udp_Client.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles --progress-num=5,6 "Built target Udp_Client"
+.PHONY : CMakeFiles/Udp_Client.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/Udp_Client.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/Udp_Client.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles 0
+.PHONY : CMakeFiles/Udp_Client.dir/rule
+
+# Convenience name for target.
+Udp_Client: CMakeFiles/Udp_Client.dir/rule
+.PHONY : Udp_Client
+
+# clean rule for target.
+CMakeFiles/Udp_Client.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/clean
+.PHONY : CMakeFiles/Udp_Client.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/Udp_Server.dir
+
+# All Build rule for target.
+CMakeFiles/Udp_Server.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles --progress-num=7,8 "Built target Udp_Server"
+.PHONY : CMakeFiles/Udp_Server.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/Udp_Server.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/Udp_Server.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/prakash/Desktop/Projects/Data_Communication/Linux/build/CMakeFiles 0
+.PHONY : CMakeFiles/Udp_Server.dir/rule
+
+# Convenience name for target.
+Udp_Server: CMakeFiles/Udp_Server.dir/rule
+.PHONY : Udp_Server
+
+# clean rule for target.
+CMakeFiles/Udp_Server.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/clean
+.PHONY : CMakeFiles/Udp_Server.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

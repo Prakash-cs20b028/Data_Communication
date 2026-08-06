@@ -142,6 +142,32 @@ Tcp_Server/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Tcp_Server.dir/build.make CMakeFiles/Tcp_Server.dir/build
 .PHONY : Tcp_Server/fast
 
+#=============================================================================
+# Target rules for targets named Udp_Client
+
+# Build rule for target.
+Udp_Client: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 Udp_Client
+.PHONY : Udp_Client
+
+# fast build rule for target.
+Udp_Client/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/build
+.PHONY : Udp_Client/fast
+
+#=============================================================================
+# Target rules for targets named Udp_Server
+
+# Build rule for target.
+Udp_Server: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 Udp_Server
+.PHONY : Udp_Server
+
+# fast build rule for target.
+Udp_Server/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/build
+.PHONY : Udp_Server/fast
+
 Tcp_client.o: Tcp_client.cpp.o
 .PHONY : Tcp_client.o
 
@@ -190,6 +216,54 @@ Tcp_server.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Tcp_Server.dir/build.make CMakeFiles/Tcp_Server.dir/Tcp_server.cpp.s
 .PHONY : Tcp_server.cpp.s
 
+Udp_client.o: Udp_client.cpp.o
+.PHONY : Udp_client.o
+
+# target to build an object file
+Udp_client.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/Udp_client.cpp.o
+.PHONY : Udp_client.cpp.o
+
+Udp_client.i: Udp_client.cpp.i
+.PHONY : Udp_client.i
+
+# target to preprocess a source file
+Udp_client.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/Udp_client.cpp.i
+.PHONY : Udp_client.cpp.i
+
+Udp_client.s: Udp_client.cpp.s
+.PHONY : Udp_client.s
+
+# target to generate assembly for a file
+Udp_client.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Client.dir/build.make CMakeFiles/Udp_Client.dir/Udp_client.cpp.s
+.PHONY : Udp_client.cpp.s
+
+Udp_server.o: Udp_server.cpp.o
+.PHONY : Udp_server.o
+
+# target to build an object file
+Udp_server.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/Udp_server.cpp.o
+.PHONY : Udp_server.cpp.o
+
+Udp_server.i: Udp_server.cpp.i
+.PHONY : Udp_server.i
+
+# target to preprocess a source file
+Udp_server.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/Udp_server.cpp.i
+.PHONY : Udp_server.cpp.i
+
+Udp_server.s: Udp_server.cpp.s
+.PHONY : Udp_server.s
+
+# target to generate assembly for a file
+Udp_server.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Udp_Server.dir/build.make CMakeFiles/Udp_Server.dir/Udp_server.cpp.s
+.PHONY : Udp_server.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -200,12 +274,20 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... Tcp_Client"
 	@echo "... Tcp_Server"
+	@echo "... Udp_Client"
+	@echo "... Udp_Server"
 	@echo "... Tcp_client.o"
 	@echo "... Tcp_client.i"
 	@echo "... Tcp_client.s"
 	@echo "... Tcp_server.o"
 	@echo "... Tcp_server.i"
 	@echo "... Tcp_server.s"
+	@echo "... Udp_client.o"
+	@echo "... Udp_client.i"
+	@echo "... Udp_client.s"
+	@echo "... Udp_server.o"
+	@echo "... Udp_server.i"
+	@echo "... Udp_server.s"
 .PHONY : help
 
 

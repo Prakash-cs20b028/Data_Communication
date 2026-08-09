@@ -6,18 +6,29 @@
 #include <atomic>
 #include <cstring>
 #include <iostream>
+#include <mutex>
 #include <string>
 #include <thread>
 
 using namespace std;
 
 atomic<bool> running(true);
-void sendMessageThread(atomic<bool>& running, int clientSocket)
+mutex m;
+
+void showPrompt()
+{
+    cout << "Send to the client✅: " << flush;
+}
+
+void sendMessageThread(int clientSocket)
 {
     while (running)
     {
         string input;
-        cout << "Send to the client: ";
+        {
+            lock_guard<mutex> lock(m);
+            showPrompt();
+        }
 
         if (!getline(cin, input))
         {
@@ -28,7 +39,8 @@ void sendMessageThread(atomic<bool>& running, int clientSocket)
         int sendResult = send(clientSocket, input.c_str(), input.length(), 0);
         if (sendResult < 0)
         {
-            cout << "Failed to send message." << endl;
+            lock_guard<mutex> lock(m);
+            cout << "Failed to send message: ❌" << endl;
             running = false;
             break;
         }
@@ -40,7 +52,7 @@ void sendMessageThread(atomic<bool>& running, int clientSocket)
         }
     }
 }
-void receiveMessageThread(atomic<bool>& running, int clientSocket)
+void receiveMessageThread(int clientSocket)
 {
     while (running)
     {
@@ -50,29 +62,29 @@ void receiveMessageThread(atomic<bool>& running, int clientSocket)
         if (recvResult > 0)
         {
             buffer[recvResult] = '\0';
-            cout << "Client: " << buffer << endl;
 
             if (strcmp(buffer, "exit") == 0)
             {
-                cout << "Client ended the connection." << endl;
+                lock_guard<mutex> lock(m);
+                cout << "\nClient ended the connection: ❌" << endl;
                 running = false;
                 break;
             }
+            else
+            {
+                lock_guard<mutex> lock(m);
+                cout << "\n➡️Got from Client: " << buffer << endl;
+                showPrompt();
+            }
         }
-        else if (recvResult == 0)
+        else if (recvResult == 0 or recvResult < 0)
         {
-            cout << "Client disconnected." << endl;
+            lock_guard<mutex> lock(m);
+            cout << "\nClient disconnected: ❌" << endl;
             running = false;
             break;
         }
-        else
-        {
-            if (running)
-                cout << "Receive error." << endl;
-
-            running = false;
-            break;
-        }
+        
     }
 }
 int main()
@@ -121,8 +133,8 @@ int main()
 
     cout << "Client connected!" << endl;
 
-    thread t1(sendMessageThread, std::ref(running), clientSocket);
-    thread t2(receiveMessageThread, std::ref(running), clientSocket);
+    thread t1(sendMessageThread, clientSocket);
+    thread t2(receiveMessageThread, clientSocket);
 
     if(t1.joinable())
         t1.join();  

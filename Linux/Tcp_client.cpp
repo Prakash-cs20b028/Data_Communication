@@ -6,19 +6,29 @@
 #include <atomic>
 #include <cstring>
 #include <iostream>
+#include <mutex>
 #include <string>
 #include <thread>
 
 using namespace std;
 
 atomic<bool> running(true);
+mutex m;
 
-void sendMessageThread(atomic<bool>& running, int clientSocket)
+void showPrompt()
+{
+    cout << "Send to the server✅: " << flush;
+}
+
+void sendMessageThread(int clientSocket)
 {
     while (running)
     {
         string input;
-        cout << "Send to the server: ";
+        {
+            lock_guard<mutex> lock(m);
+            showPrompt();
+        }
 
         if (!getline(cin, input))
         {
@@ -29,7 +39,8 @@ void sendMessageThread(atomic<bool>& running, int clientSocket)
         int sendResult = send(clientSocket, input.c_str(), input.length(), 0);
         if (sendResult < 0)
         {
-            cout << "Failed to send message." << endl;
+            lock_guard<mutex> lock(m);
+            cout << "Failed to send message: ❌" << endl;
             running = false;
             break;
         }
@@ -41,7 +52,7 @@ void sendMessageThread(atomic<bool>& running, int clientSocket)
         }
     }
 }
-void receiveMessageThread(atomic<bool>& running, int clientSocket)
+void receiveMessageThread(int clientSocket)
 {
     while (running)
     {
@@ -53,26 +64,26 @@ void receiveMessageThread(atomic<bool>& running, int clientSocket)
             buffer[recvResult] = '\0';
             if(strcmp(buffer, "exit") == 0)
             {
-                cout << "Server ended the connection." << endl;
+                lock_guard<mutex> lock(m);
+                cout << "\nServer ended the connection: ❌" << endl;
                 running = false;
                 break;
             }
-            cout << "Server: " << buffer << endl;
+            else
+            {
+                lock_guard<mutex> lock(m);
+                cout << "\n➡️ Got from Server: " << buffer << endl;
+                showPrompt();
+            }
         }
-        else if (recvResult == 0)
+        else if (recvResult == 0 or recvResult < 0)
         {
-            cout << "Server closed the connection." << endl;
+            lock_guard<mutex> lock(m);
+            cout << "\nServer closed the connection:❌" << endl;
             running = false;
             break;
         }
-        else
-        {
-            if (running)
-                cout << "Receive error." << endl;
-
-            running = false;
-            break;
-        }
+        
     }
 }
 
@@ -84,13 +95,15 @@ int main()
         cout << "Failed to create socket." << endl;
         return 1;
     }
+    int port = 8080;
+    const char *ip = "127.0.0.1";
 
     // Prepares the address of the server.
     sockaddr_in serverAddress{};
     serverAddress.sin_family = AF_INET;
-    serverAddress.sin_port = htons(8080);
+    serverAddress.sin_port = htons(port);
 
-    if (inet_pton(AF_INET, "127.0.0.1", &serverAddress.sin_addr) <= 0)
+    if (inet_pton(AF_INET, ip, &serverAddress.sin_addr) <= 0)
     {
         cout << "Invalid server address." << endl;
         close(clientSocket);
@@ -107,8 +120,8 @@ int main()
     cout << "Connected to server!" << endl;
 
 
-    thread t1(sendMessageThread, std::ref(running), clientSocket);
-    thread t2(receiveMessageThread, std::ref(running), clientSocket);
+    thread t1(sendMessageThread, clientSocket);
+    thread t2(receiveMessageThread, clientSocket);
 
     if (t1.joinable())
         t1.join();

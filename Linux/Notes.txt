@@ -20,3 +20,12 @@ if I am in the build, use
 cmake ..
 
 1. run_tcp.sh file is used to build the project and launch server and client on the terminal. 
+
+...................Git commands................
+
+To merge integration to main
+
+1. git checkout main
+2. git merge integration
+3. git branch -d integration
+4. git push origin --delete integration

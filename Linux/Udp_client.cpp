@@ -9,30 +9,34 @@
 #include <cstring>
 #include <iostream>
 #include <thread>
+#include <mutex>
 
 using namespace std;
 
 atomic<bool> running(true);
+mutex m;
 
-void sendMessageThread(atomic<bool>& running, int clientSocket, sockaddr_in serverAddress)
+void ShowPrompt()
+{
+    cout << "Send to the server✅: " << flush;
+}
+void sendMessageThread(int clientSocket, sockaddr_in serverAddress)
 {
     while (running)
     {
         char ch[1024];
-        cout << "Send to the server: " << flush;
-        cin.getline(ch, sizeof(ch));
-
-        if (!cin)
         {
-            running = false;
-            break;
+            lock_guard<mutex> lock(m);
+            ShowPrompt();
         }
+        cin.getline(ch, sizeof(ch));
 
         ssize_t sendResult = sendto(clientSocket, ch, strlen(ch), 0,
                                     (sockaddr *)&serverAddress,
                                     sizeof(serverAddress));
         if (sendResult < 0)
         {
+            lock_guard<mutex> lock(m);
             cout << "Failed to send message: " << strerror(errno) << endl;
             running = false;
             break;
@@ -46,34 +50,46 @@ void sendMessageThread(atomic<bool>& running, int clientSocket, sockaddr_in serv
     }
 }
 
-void receiveMessageThread(atomic<bool>& running, int clientSocket)
+void receiveMessageThread(int clientSocket)
 {
     while (running)
     {
         char ch[1024];
         ssize_t recvResult = recvfrom(clientSocket, ch, sizeof(ch) - 1, 0,
                                       nullptr, nullptr);
-        if (recvResult < 0)
-        {
-            if (errno == EAGAIN || errno == EWOULDBLOCK)
+        if(recvResult>0)
+        {        
+            ch[recvResult] = '\0';
+            if (strcmp(ch, "exit") == 0)
             {
-                continue;
+                lock_guard<mutex> lock(m);
+                cout << "\nServer ended the connection ❌" << endl;
+                running = false;
+                break;
             }
-
+            else
+            {
+                
+                lock_guard<mutex> lock(m);                
+                cout << "\n➡️ Got from Server: " << ch << endl;
+                ShowPrompt();
+            }
+        }
+        else if (recvResult == 0)
+        {
+            lock_guard<mutex> lock(m);
+            cout << "\nServer closed the connection:❌" << endl;
+            running = false;
+            break;
+        }
+        else
+        {            
+            lock_guard<mutex> lock(m);
             cout << "Failed to receive message: " << strerror(errno) << endl;
             running = false;
             break;
         }
 
-        ch[recvResult] = '\0';
-        cout << "\nServer: " << ch << endl;
-
-        if (strcmp(ch, "exit") == 0)
-        {
-            cout << "Server ended the connection." << endl;
-            running = false;
-            break;
-        }
     }
 }
 
@@ -100,13 +116,8 @@ int main()
         return 1;
     }
 
-    timeval timeout{};
-    timeout.tv_sec = 1;
-    timeout.tv_usec = 0;
-    setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
-
-    thread t1(sendMessageThread, ref(running), clientSocket, serverAddress);
-    thread t2(receiveMessageThread, ref(running), clientSocket);
+    thread t1(sendMessageThread, clientSocket, serverAddress);
+    thread t2(receiveMessageThread, clientSocket);
 
     t1.join();
     t2.join();

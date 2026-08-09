@@ -7,7 +7,8 @@ cd "$PROJECT_DIR"
 
 echo "Building project..."
 cmake -S . -B build
-cmake --build build
+cmake --build build --target Tcp_Server
+cmake --build build --target Tcp_Client
 
 quote() {
     printf "%q" "$1"
@@ -26,8 +27,8 @@ open_wsl_tabs() {
     local client_command="$2"
 
     wt.exe -w new \
-        new-tab --title "udp_server" wsl.exe -d "$WSL_DISTRO_NAME" bash -lc "$server_command" \
-        \; new-tab --title "udp_client" wsl.exe -d "$WSL_DISTRO_NAME" bash -lc "$client_command" \
+        new-tab --title "tcp_server" wsl.exe -d "$WSL_DISTRO_NAME" bash -lc "$server_command" \
+        \; new-tab --title "tcp_client" wsl.exe -d "$WSL_DISTRO_NAME" bash -lc "$client_command" \
         >/dev/null 2>&1 &
 }
 
@@ -48,28 +49,28 @@ open_terminal() {
     else
         echo "Could not find a supported terminal emulator."
         echo "Run these manually in two terminals:"
-        echo "  ./build/bin/Udp_Server"
-        echo "  ./build/bin/Udp_Client"
+        echo "  ./build/bin/Tcp_Server"
+        echo "  ./build/bin/Tcp_Client"
         return 1
     fi
 }
 
-SERVER_CMD="$(make_command "./build/bin/Udp_Server")"
-CLIENT_CMD="$(make_command "./build/bin/Udp_Client")"
+SERVER_CMD="$(make_command "./build/bin/Tcp_Server")"
+CLIENT_CMD="$(make_command "./build/bin/Tcp_Client")"
 
 if [[ -n "${WSL_DISTRO_NAME:-}" ]] && command -v wt.exe >/dev/null 2>&1; then
-    echo "Opening UDP server and client tabs..."
+    echo "Opening TCP server and client tabs..."
     open_wsl_tabs "$SERVER_CMD" "$CLIENT_CMD"
     echo "Done."
     exit 0
 fi
 
 echo "Starting server..."
-open_terminal "udp_server" "$SERVER_CMD"
+open_terminal "tcp_server" "$SERVER_CMD"
 
 sleep 1
 
 echo "Starting client..."
-open_terminal "udp_client" "$CLIENT_CMD"
+open_terminal "tcp_client" "$CLIENT_CMD"
 
 echo "Done."

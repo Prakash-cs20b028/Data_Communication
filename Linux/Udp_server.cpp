@@ -9,31 +9,35 @@
 #include <cstring>
 #include <iostream>
 #include <thread>
+#include <mutex>
 
 using namespace std;
 
 atomic<bool> running(true);
+mutex m;
 
-void sendMessageThread(atomic<bool>& running, int serverSocket,
+void ShowPrompt()
+{
+    cout << "Send to the server✅: " << flush;
+}
+void sendMessageThread(int serverSocket,
                        sockaddr_in clientAddress, socklen_t clientLength)
 {
     while (running)
     {
         char ch[1024];
-        cout << "Send to the client: " << flush;
-        cin.getline(ch, sizeof(ch));
-
-        if (!cin)
         {
-            running = false;
-            break;
+            lock_guard<mutex> lock(m);
+            ShowPrompt();
         }
+        cin.getline(ch, sizeof(ch));
 
         ssize_t sendResult = sendto(serverSocket, ch, strlen(ch), 0,
                                     (sockaddr *)&clientAddress,
                                     clientLength);
         if (sendResult < 0)
         {
+            lock_guard<mutex> lock(m);  
             cout << "Failed to send message: " << strerror(errno) << endl;
             running = false;
             break;
@@ -47,7 +51,7 @@ void sendMessageThread(atomic<bool>& running, int serverSocket,
     }
 }
 
-void receiveMessageThread(atomic<bool>& running, int serverSocket)
+void receiveMessageThread(int serverSocket)
 {
     while (running)
     {
@@ -58,24 +62,35 @@ void receiveMessageThread(atomic<bool>& running, int serverSocket)
         ssize_t recvResult = recvfrom(serverSocket, ch, sizeof(ch) - 1, 0,
                                       (sockaddr *)&clientAddress,
                                       &clientLength);
-        if (recvResult < 0)
-        {
-            if (errno == EAGAIN || errno == EWOULDBLOCK)
+        if(recvResult>0)
+        {        
+            ch[recvResult] = '\0';
+            if (strcmp(ch, "exit") == 0)
             {
-                continue;
+                lock_guard<mutex> lock(m);
+                cout << "Server ended the connection:❌" << endl;
+                running = false;
+                break;
             }
-
-            cout << "Failed to receive message: " << strerror(errno) << endl;
+            else
+            {
+                
+                lock_guard<mutex> lock(m);                
+                cout << "\n➡️ Got from Client: " << ch << endl;
+                ShowPrompt();
+            }
+        }
+        else if (recvResult == 0)
+        {
+            lock_guard<mutex> lock(m);
+            cout << "\nServer closed the connection:❌" << endl;
             running = false;
             break;
         }
-
-        ch[recvResult] = '\0';
-        cout << "\nClient: " << ch << endl;
-
-        if (strcmp(ch, "exit") == 0)
-        {
-            cout << "Client ended the connection." << endl;
+        else
+        {            
+            lock_guard<mutex> lock(m);
+            cout << "Failed to receive message: " << strerror(errno) << endl;
             running = false;
             break;
         }
@@ -90,14 +105,6 @@ int main()
     if (serverSocket < 0)
     {
         cout << "Failed to create socket: " << strerror(errno) << endl;
-        return 1;
-    }
-
-    int opt = 1;
-    if (setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
-    {
-        cout << "Failed to set socket option: " << strerror(errno) << endl;
-        close(serverSocket);
         return 1;
     }
 
@@ -132,22 +139,16 @@ int main()
     }
 
     firstMessage[recvResult] = '\0';
-    cout << "Client: " << firstMessage << endl;
+    cout << "\n➡️ Got from Client: " << firstMessage << endl;
 
     if (strcmp(firstMessage, "exit") == 0)
     {
         close(serverSocket);
         return 0;
     }
-
-    timeval timeout{};
-    timeout.tv_sec = 1;
-    timeout.tv_usec = 0;
-    setsockopt(serverSocket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
-
-    thread t1(sendMessageThread, ref(running), serverSocket,
-              clientAddress, clientLength);
-    thread t2(receiveMessageThread, ref(running), serverSocket);
+    
+    thread t1(sendMessageThread, serverSocket, clientAddress, clientLength);
+    thread t2(receiveMessageThread, serverSocket);
 
     t1.join();
     t2.join();
